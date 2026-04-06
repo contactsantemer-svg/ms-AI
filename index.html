@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mermondialsante - شبه صيدلة المغير</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        
+        .banner-container {
+            width: 100%;
+            max-width: 1600px;
+            min-height: 90vh;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            margin: 0 auto;
+        }
+
+        .category-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            overflow: hidden;
+            border-radius: 24px;
+        }
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.1);
+        }
+        .category-card img {
+            transition: transform 0.5s;
+        }
+        .category-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .shape-gradient {
+            position: absolute; top: -150px; right: -100px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+            border-radius: 50%; z-index: 1;
+        }
+
+        #ai-assistant-panel {
+            position: fixed; bottom: 90px; right: 20px;
+            width: 420px; height: 600px; background: white; border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); z-index: 100;
+            display: none; flex-direction: column; border: 1px solid #e2e8f0;
+            overflow: hidden; animation: slideUp 0.4s ease-out;
+        }
+
+        #floating-chat-btn {
+            position: fixed; bottom: 20px; right: 20px; z-index: 99;
+            width: 60px; height: 60px; border-radius: 50%;
+            background-color: #10b981; color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            cursor: pointer; transition: transform 0.3s ease;
+        }
+        #floating-chat-btn:hover { transform: scale(1.1); }
+
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        #chat-content {
+            flex: 1; overflow-y: auto; background-color: #f8fafc; 
+            padding: 20px; display: flex; flex-direction: column; gap: 12px;
+            position: relative;
+        }
+
+        .msg { padding: 12px 16px; border-radius: 20px; max-width: 85%; font-size: 0.95rem; line-height: 1.6; word-wrap: break-word; }
+        .msg-ai { background: white; color: #1e293b; align-self: flex-start; border: 1px solid #e2e8f0; border-bottom-right-radius: 4px; }
+        .msg-user { background: #10b981; color: white; align-self: flex-end; border-bottom-left-radius: 4px; }
+        
+        .msg-ai p { margin-bottom: 8px; }
+        .msg-ai ul { list-style-type: disc; padding-right: 20px; margin-bottom: 8px; }
+        .msg-ai strong { color: #047857; }
+
+        .loading-overlay {
+            position: absolute; inset: 0; background: rgba(255,255,255,0.7);
+            display: none; align-items: center; justify-content: center; z-index: 110; backdrop-filter: blur(2px);
+        }
+
+        @media (max-width: 768px) {
+            .banner-container { flex-direction: column; height: auto; }
+            #ai-assistant-panel { width: calc(100% - 32px); right: 16px; bottom: 90px; height: 75vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero Section -->
+    <div class="banner-container">
+        <div class="shape-gradient"></div>
+
+        <div class="w-full md:w-[60%] flex flex-col justify-center px-8 md:px-20 py-16 z-10">
+            <div class="flex items-center gap-5 mb-8">
+                <!-- لوغو المحل (تم تحديث الرابط) -->
+                <div class="w-24 h-24 bg-white rounded-full shadow-xl border-4 border-emerald-50 flex items-center justify-center overflow-hidden">
+                    <img src="https://uploads.onecompiler.io/44jhu2ffw/44jhsrtrs/logo.png" alt="Mermondialsante Logo" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <h2 class="text-3xl font-black text-emerald-900">Mermondialsante</h2>
+                    <p class="text-emerald-600 font-bold text-sm mt-1">صحتكِ وعائلتكِ في أمان ✨</p>
+                </div>
+            </div>
+
+            <h1 class="text-4xl md:text-6xl font-black text-slate-900 leading-tight mb-6">
+                رعايتكم تبدأ <br><span class="text-emerald-600 underline decoration-emerald-200">بلمسة ذكية</span>
+            </h1>
+            
+            <p class="text-slate-500 text-lg mb-10 max-w-lg leading-relaxed">
+                من أحدث ماركات التجميل العالمية إلى المستلزمات الطبية الدقيقة، نوفر لكِ كل ما تحتاجينه في حي العالية، المغير.
+            </p>
+
+            <div class="flex flex-wrap gap-4 mb-12">
+                <button onclick="toggleAIPanel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-10 rounded-2xl shadow-lg shadow-emerald-200 transition-all transform hover:scale-105 flex items-center gap-3">
+                    <i class="fa-solid fa-sparkles"></i>
+                    ابدئي الاستشارة الآن
+                </button>
+                <a href="tel:0660909556" class="bg-white border-2 border-slate-200 text-slate-700 font-bold py-4 px-8 rounded-2xl hover:bg-slate-50 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-phone"></i>
+                    اتصلي بنا
+                </a>
+            </div>
+        </div>
+
+        <div class="w-full md:w-[40%] h-[400px] md:h-full relative overflow-hidden">
+            <!-- صورة واجهة المحل (تم تحديث الرابط) -->
+            <img src="https://uploads.onecompiler.io/44jhu2ffw/44jhsrtrs/store.jpg" alt="واجهة المحل" class="w-full h-full object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent md:bg-gradient-to-l"></div>
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="max-w-7xl mx-auto px-6 py-20">
+        <div class="text-center mb-16">
+            <h3 class="text-3xl font-black text-slate-900 mb-4">اكتشفي أقسامنا المتكاملة</h3>
+            <p class="text-slate-500">جودة عالمية، عناية محلية في قلب المغير</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="category-card bg-white p-4 shadow-sm border border-slate-100" onclick="askGemini('أريد روتين عناية بالبشرة ✨')">
+                <div class="h-48 rounded-xl overflow-hidden mb-4">
+                    <img src="https://images.unsplash.com/photo-1556228720-195a672e8a03?q=80&w=600&auto=format&fit=crop" alt="شبه صيدلة وتجميل" class="w-full h-full object-cover">
+                </div>
+                <h4 class="font-black text-slate-800 mb-2">شبه صيدلة وتجميل</h4>
+                <p class="text-slate-500 text-xs">Eucerin, La Roche-Posay, Noreva..</p>
+            </div>
+
+            <div class="category-card bg-white p-4 shadow-sm border border-slate-100" onclick="askGemini('أريد مستلزمات للرضع ✨')">
+                <div class="h-48 rounded-xl overflow-hidden mb-4">
+                    <img src="https://images.unsplash.com/photo-1522771935876-2497116a7d9e?q=80&w=600&auto=format&fit=crop" alt="عالم الأم والطفل" class="w-full h-full object-cover">
+                </div>
+                <h4 class="font-black text-slate-800 mb-2">عالم الأم والطفل</h4>
+                <p class="text-slate-500 text-xs">رضاعات، حفاضات، وعناية بالبشرة.</p>
+            </div>
+
+            <div class="category-card bg-white p-4 shadow-sm border border-slate-100" onclick="askGemini('أريد استشارة حول الدعامات الطبية ✨')">
+                <div class="h-48 rounded-xl overflow-hidden mb-4">
+                    <img src="https://images.unsplash.com/photo-1590633880447-920042456041?q=80&w=600&auto=format&fit=crop" alt="الدعامات الطبية" class="w-full h-full object-cover">
+                </div>
+                <h4 class="font-black text-slate-800 mb-2">الدعامات الطبية</h4>
+                <p class="text-slate-500 text-xs">مشدات ظهر، ركبة، ودعامات حركية.</p>
+            </div>
+
+            <div class="category-card bg-white p-4 shadow-sm border border-slate-100" onclick="askGemini('أريد مكملات غذائية ✨')">
+                <div class="h-48 rounded-xl overflow-hidden mb-4">
+                    <img src="https://images.unsplash.com/photo-1584017947486-5c9c2e78346c?q=80&w=600&auto=format&fit=crop" alt="المكملات الغذائية" class="w-full h-full object-cover">
+                </div>
+                <h4 class="font-black text-slate-800 mb-2">المكملات الغذائية</h4>
+                <p class="text-slate-500 text-xs">فيتامينات، مكملات رياضية، ومعززات.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- زر المحادثة العائم -->
+    <div id="floating-chat-btn" onclick="toggleAIPanel()">
+        <i class="fa-solid fa-message"></i>
+    </div>
+
+    <!-- AI Assistant Panel -->
+    <div id="ai-assistant-panel">
+        <div class="bg-emerald-600 p-4 text-white flex justify-between items-center shadow-md z-10">
+            <div class="flex items-center gap-3">
+                <!-- لوغو المساعد الذكي (تم تحديث الرابط) -->
+                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden p-0.5 border-2 border-emerald-300">
+                    <img src="https://uploads.onecompiler.io/44jhu2ffw/44jhsrtrs/logo.png" alt="Logo" class="w-full h-full object-contain rounded-full">
+                </div>
+                <div>
+                    <p class="font-black text-sm">مستشاركِ الذكي</p>
+                    <p class="text-[11px] text-emerald-100">متصل الآن 🟢</p>
+                </div>
+            </div>
+            <button onclick="toggleAIPanel()" class="hover:bg-white/20 w-8 h-8 rounded-full flex items-center justify-center transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="chat-content">
+            <div class="msg msg-ai shadow-sm">
+                مرحباً بكِ! ✨ كيف يمكنني مساعدتكِ اليوم في اختيار ما يناسبكِ من منتجاتنا في Mermondialsante؟
+            </div>
+            
+            <div id="loading-overlay" class="loading-overlay">
+                <div class="flex flex-col items-center gap-3">
+                    <div class="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-white border-t border-slate-100 z-10">
+            <div class="flex gap-2 relative">
+                <input type="text" id="user-input" placeholder="اكتبي استفساركِ هنا..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-emerald-500 focus:bg-white transition-all text-sm">
+                <button onclick="askGemini()" class="bg-emerald-600 hover:bg-emerald-700 text-white w-12 h-12 rounded-xl flex items-center justify-center shadow-md transition-all">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = "AIzaSyCVjiG-xae33ADn9ppP45Z9Gp7JaF1bC0I"; 
+        let chatHistory = [];
+        let autoDetectedModel = ""; 
+
+        function toggleAIPanel() {
+            const panel = document.getElementById('ai-assistant-panel');
+            const floatingBtn = document.getElementById('floating-chat-btn');
+            
+            if (panel.style.display === 'flex') {
+                panel.style.display = 'none';
+                floatingBtn.style.transform = 'scale(1)';
+            } else {
+                panel.style.display = 'flex';
+                floatingBtn.style.transform = 'scale(0)'; 
+                document.getElementById('user-input').focus();
+            }
+        }
+
+        async function getAvailableModel() {
+            if (autoDetectedModel) return autoDetectedModel; 
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+                const data = await response.json();
+
+                if (data.models) {
+                    const validModels = data.models.filter(m => 
+                        m.supportedGenerationMethods && 
+                        m.supportedGenerationMethods.includes("generateContent") &&
+                        m.name.includes("gemini")
+                    );
+
+                    if (validModels.length > 0) {
+                        const bestModel = validModels.find(m => m.name.includes("flash")) || validModels[0];
+                        autoDetectedModel = bestModel.name; 
+                        return autoDetectedModel;
+                    }
+                }
+                throw new Error("حسابك لا يحتوي على أي نموذج مدعوم حالياً.");
+            } catch (error) {
+                throw new Error("فشل في جلب قائمة النماذج: " + error.message);
+            }
+        }
+
+        async function fetchGeminiResponse(userQuery) {
+            const modelName = await getAvailableModel();
+            const url = `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${apiKey}`;
+            
+            const systemPrompt = `أنت مستشار صحي وتجميلي لمحل Mermondialsante في حي العالية، المغير (الجزائر). تخصصك التجميل (ماركات عالمية)، مستلزمات الأطفال، الدعامات الطبية، والمكملات الغذائية. أسلوبك ودود جداً بلهجة جزائرية بيضاء مهذبة ومفهومة. شجع الزبائن دائماً في نهاية الحديث على زيارة المحل لتلقي استشارة مباشرة.`;
+
+            let currentMessage = userQuery;
+            if (chatHistory.length === 0) {
+                currentMessage = `[تعليمات النظام: ${systemPrompt}]\n\nرسالة الزبون: ${userQuery}`;
+            }
+
+            const requestHistory = [...chatHistory];
+            requestHistory.push({ role: "user", parts: [{ text: currentMessage }] });
+
+            const payload = { contents: requestHistory };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    console.error("تفاصيل الخطأ:", data);
+                    throw new Error(data.error?.message || "حدث خطأ في السيرفر");
+                }
+                
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        async function askGemini(predefinedText = null) {
+            const input = document.getElementById('user-input');
+            const text = predefinedText || input.value.trim();
+            if (!text) return;
+
+            if (document.getElementById('ai-assistant-panel').style.display !== 'flex') {
+                toggleAIPanel();
+            }
+            
+            input.value = ''; 
+
+            appendMessage(text, 'user');
+            document.getElementById('loading-overlay').style.display = 'flex';
+
+            try {
+                const aiResponse = await fetchGeminiResponse(text);
+                
+                if (aiResponse) {
+                    chatHistory.push({ role: "user", parts: [{ text: text }] });
+                    chatHistory.push({ role: "model", parts: [{ text: aiResponse }] });
+                    appendMessage(aiResponse, 'ai');
+                }
+            } catch (e) {
+                let errorMsg = "أعتذر منكِ، واجهت مشكلة في الاتصال بالشبكة 🌿";
+                
+                if (e.message.includes("API_KEY_INVALID")) {
+                    errorMsg = "⚠️ **خطأ:** مفتاح الـ API تم إيقافه من جوجل. يرجى إنشاء مفتاح جديد ووضعه في الكود.";
+                } else if (e.message.includes("Failed to fetch")) {
+                    errorMsg = "⚠️ **خطأ:** لا يوجد اتصال بالإنترنت.";
+                } else {
+                    errorMsg = `⚠️ **خطأ:** ${e.message}`;
+                }
+
+                appendMessage(errorMsg, 'ai');
+            } finally {
+                document.getElementById('loading-overlay').style.display = 'none';
+            }
+        }
+
+        function appendMessage(text, role) {
+            const chat = document.getElementById('chat-content');
+            const loading = document.getElementById('loading-overlay');
+            
+            const div = document.createElement('div');
+            div.className = `msg msg-${role} shadow-sm`;
+            
+            if (role === 'ai') {
+                if (typeof marked !== 'undefined') {
+                    div.innerHTML = marked.parse(text);
+                } else {
+                    div.innerHTML = text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                }
+            } else {
+                div.textContent = text;
+            }
+
+            chat.insertBefore(div, loading);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        document.getElementById('user-input').addEventListener('keypress', (e) => { 
+            if (e.key === 'Enter') askGemini(); 
+        });
+    </script>
+</body>
+</html>
